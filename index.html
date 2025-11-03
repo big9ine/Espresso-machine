@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Espresso machine — Pixel Coffee Shop</title>
+
+  <!-- Retro pixel font -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --coffee-900: #2b1509;
+      --coffee-800: #3b2212;
+      --coffee-700: #633b18;
+      --coffee-600: #8b5a2b;
+      --cream-200: #fff8f0;
+      --accent: #d4a762;
+      --ui: #e6d6bb;
+      --shadow: rgba(0,0,0,0.55);
+      --page-bg: #46BFF8;
+      --pixel-scale: 3;
+      --brewing-volume: 0.18;
+    }
+
+    /* Basic resets and crisp retro text */
+    *{ box-sizing:border-box; margin:0; padding:0; font-family: 'Press Start 2P', monospace, "Segoe UI", Tahoma, sans-serif; -webkit-font-smoothing: none; image-rendering: pixelated; -moz-osx-font-smoothing: grayscale; }
+    html,body{ height:100%; -webkit-text-size-adjust:100%; }
+    body{
+      min-height:100vh;
+      background: var(--page-bg);
+      color:var(--ui);
+      padding:12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+    }
+
+    /* Container */
+    .container{
+      width:1200px;
+      max-width:98%;
+      border-radius:8px;
+      overflow:hidden;
+      background: linear-gradient(180deg,#1f1108,#0f0a06);
+      border:6px solid #070404;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:18px;
+      padding:16px;
+      box-shadow: 0 20px 60px var(--shadow);
+      align-items:start;
+      position:relative;
+    }
+
+    /* Left card */
+    .left-card{
+      background: linear-gradient(180deg,#2a160b,#1a0f09);
+      border-radius:6px;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      align-items:center;
+      position:relative;
+    }
+
+    .shop-header{ width:100%; display:flex; align-items:center; gap:10px; justify-content:flex-start; }
+    .shop-title{ font-size:20px; color:var(--ui); font-weight:900; letter-spacing:1px; margin-left:6px; }
+
+    .dont-click-top {
+      position:relative;
+      margin-left:auto;
+      margin-right:8px;
+    }
+    .dont-click-btn {
+      background: linear-gradient(180deg,#2a1208,#381a0f);
+      color: #ffd9b4;
+      border:3px solid #070504;
+      padding:6px 10px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:11px;
+      box-shadow: 0 5px 0 #000;
+    }
+
+    .machine-area{ width:100%; display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .machine-screen-top {
+      width: calc(110px * var(--pixel-scale));
+      height: calc(14px * var(--pixel-scale));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: linear-gradient(180deg,#071014,#0d1216);
+      color: var(--accent);
+      border:2px solid #000;
+      font-size: calc(4px * var(--pixel-scale));
+      letter-spacing:1px;
+      z-index:30;
+      border-radius:6px;
+      text-transform:uppercase;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.45);
+      pointer-events:none;
+    }
+
+    .counter{ width:100%; background: linear-gradient(180deg,#3b2314,#2b160b); border-radius:8px; padding:14px; display:flex; align-items:center; justify-content:center; box-shadow: inset 0 -6px 0 rgba(0,0,0,0.18); }
+
+    .brewer {
+      width: calc(160px * var(--pixel-scale));
+      max-width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    .pixel-art { width:100%; height:auto; image-rendering: pixelated; display:block; filter: drop-shadow(0 6px 0 rgba(0,0,0,0.55)); }
+
+    /* Controls (upper but still below machine) */
+    .controls {
+      width:100%;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      margin-top:6px;
+      flex-wrap:wrap;
+    }
+    .search-input { width:62%; min-width:140px; height:44px; padding:8px 12px; font-size:13px; border-radius:8px; border:3px solid #060404; background:linear-gradient(180deg,#24140a,#341c0f); color:var(--ui); outline:none; }
+    .brew-btn { min-width:120px; height:44px; background: linear-gradient(180deg,#4b2d1b,#2f190f); border:4px solid #070504; border-radius:10px; color:var(--cream-200); font-weight:900; cursor:pointer; box-shadow: 0 8px 0 #000; font-size:12px; padding:6px 10px; }
+
+    /* Animations */
+    .pf-rotating { animation: pfRotate 900ms ease-in-out infinite; transform-origin:center; }
+    @keyframes pfRotate { 0%{ transform: rotate(0deg);} 50%{ transform: rotate(-3deg);} 100%{ transform: rotate(0deg);} }
+
+    .steam-puff { animation: steamRise 1000ms ease-out infinite; transform-origin:center; }
+    @keyframes steamRise { 0%{ opacity:0; transform: translateY(6px) scaleY(0.95);} 35%{ opacity:1; transform: translateY(-8px) scaleY(1);} 100%{ opacity:0; transform: translateY(-28px) scaleY(1.02);} }
+
+    .drip { animation: dripFall 600ms ease-in infinite; transform-origin:center; }
+    @keyframes dripFall { 0%{ transform: translateY(0); opacity:1;} 60%{ transform: translateY(12px); opacity:0.9;} 100%{ transform: translateY(22px); opacity:0;} }
+
+    .lamp.on { animation: lampPulse 1400ms ease-in-out infinite; transform-origin:center; }
+    @keyframes lampPulse { 0%{ transform: scale(1); } 50%{ transform: scale(1.03);} 100%{ transform: scale(1);} }
+
+    .cabinet.brewing { filter: drop-shadow(0 8px 6px rgba(0,0,0,0.6)); transform: translateY(-1px); transition: transform 220ms; }
+
+    /* Right column */
+    .right-panel{ padding:12px; display:flex; flex-direction:column; gap:12px; min-height:560px; }
+    .tagline{ font-size:18px; color:#e6cfa6; font-weight:900; line-height:1.4; margin:6px 0; white-space:normal; text-align:left; }
+    .leaderboard{
+      margin-top:6px;
+      padding:20px;
+      border-radius:10px;
+      background: linear-gradient(180deg,#392414,#2b160b);
+      border:4px solid #0b0704;
+      color: var(--ui);
+      font-size:13px;
+      text-align:left;
+      box-shadow: inset 0 6px 0 rgba(255,255,255,0.02);
+      display:flex;
+      flex-direction:column;
+      gap:18px; /* increased gap to space vertically */
+    }
+    .small-label { font-size:13px; font-weight:700; color:#d4b889; }
+    .top-feature { display:flex; flex-direction:row; align-items:center; gap:12px; justify-content:space-between; padding-bottom:6px; }
+    .top-name { font-size:18px; color:#d4b889; font-weight:900; max-width:65%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .record{ font-size:58px; line-height:1; font-weight:900; color: var(--accent); letter-spacing:2px; text-shadow: 0 2px 0 #000; }
+    .last-user{ font-size:13px; color:#d4b889; margin-top:4px; padding-bottom:6px; }
+    .top10 { width:100%; background: linear-gradient(180deg,#24140a,#28150b); border-radius:8px; padding:12px; border:3px solid #0b0704; }
+    .top10 h3 { font-size:13px; color:#d4b889; margin-bottom:8px; font-weight:900; }
+    .top10 ol { list-style:decimal; margin-left:18px; color:var(--ui); font-size:13px; padding-left:6px; display:block; }
+    .top10 li { margin:10px 0; display:flex; justify-content:space-between; gap:12px; align-items:center; } /* increased vertical spacing */
+    .top10 .name { color:#e9d6bb; font-weight:700; max-width:65%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .top10 .score { color:var(--accent); font-weight:900; }
+
+    /* popups */
+    .overlay{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background: rgba(0,0,0,0.75); z-index:2200; padding:20px; }
+    .overlay.active{ display:flex; }
+    .popup{ width:100%; max-width:720px; background: linear-gradient(180deg,#2a170d,#1b1009); border-radius:8px; padding:18px; text-align:center; border:6px solid #000; box-shadow: 0 24px 60px rgba(0,0,0,0.8); color:var(--ui); }
+    .popup-header{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px }
+    .popup-title{ font-weight:900; color:var(--ui); font-size:14px; letter-spacing:1px }
+    .close-btn{ background:#050505;border:none;font-size:20px;color:var(--ui);cursor:pointer;padding:6px; border-radius:6px; box-shadow: 0 6px 0 #000; }
+
+    .score-big{ font-size:72px; color: var(--accent); font-weight:900; text-shadow: 0 6px 0 #000; line-height:1; }
+    .score-meta{ font-size:14px; color:#ffdcb8; font-weight:900; margin-top:6px; }
+    .popup-actions{ margin-top:14px; display:flex; gap:12px; justify-content:center; align-items:center; flex-wrap:wrap; }
+    .share-btn{ padding:10px 14px; border-radius:8px; border:none; background:#1da1f2; color:#fff; cursor:pointer; font-weight:800; font-size:13px; box-shadow: 0 6px 0 #0a5e9a; }
+    .download-btn{ padding:10px 14px; border-radius:8px; border:none; background: linear-gradient(180deg,#8b5a2b,#5b361f); color:#fff; font-weight:900; cursor:pointer; box-shadow: 0 6px 0 #000; }
+
+    /* DON'T CLICK pop */
+    .dont-overlay{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background: rgba(0,0,0,0.6); z-index:2300; padding:20px; }
+    .dont-overlay.active{ display:flex; }
+    .dont-popup{ width:100%; max-width:720px; background: #20120a; border-radius:10px; padding:18px; border:4px solid #000; color:#e6cfa6; box-shadow: 0 20px 40px rgba(0,0,0,0.6); font-size:14px; line-height:1.5; }
+
+    /* responsive */
+    @media (max-width:1000px){
+      .container{ grid-template-columns: 1fr; padding:12px; gap:12px; }
+      .right-panel{ order:2; }
+      .machine-screen-top{ transform: scale(0.9); }
+    }
+    @media (max-width:520px){
+      body{ padding:8px; }
+      .container{ padding:10px; gap:10px; }
+      .machine-screen-top{ width: calc(90px * var(--pixel-scale)); height: calc(12px * var(--pixel-scale)); font-size:calc(3.5px * var(--pixel-scale)); }
+      .search-input{ width:60%; min-width:120px; height:40px; }
+      .brew-btn{ height:40px; min-width:100px; font-size:11px; }
+      .brewer{ width: calc(120px * var(--pixel-scale)); }
+      .score-big{ font-size:46px; }
+      .record{ font-size:44px; }
+      .top10 li { margin:8px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Espresso machine">
+
+    <div class="left-card">
+      <div class="shop-header">
+        <img id="header-logo" class="empty" src="" alt="Espresso logo (click to add)" style="width:40px;height:40px"/>
+        <div class="shop-title">Espresso machine</div>
+        <div class="dont-click-top">
+          <button id="dont-click-btn" class="dont-click-btn" aria-expanded="false">Don't click me</button>
+        </div>
+      </div>
+
+      <div class="machine-area">
+        <div id="machine-screen-top" class="machine-screen-top screen-warming" aria-live="polite">WARMING</div>
+
+        <div class="counter" role="region" aria-label="Counter with brewing machine">
+          <div class="brewer" id="brewer" aria-label="Brewing machine">
+            <svg id="machine-svg" class="pixel-art" viewBox="0 0 96 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pixel espresso machine">
+              <rect id="cabinet" x="8" y="8" width="80" height="22" fill="#8b5a2b" stroke="#2b1509" stroke-width="1.2" rx="1.5" ry="1.5"/>
+              <g id="cabinet-dots" fill="#6a3f2a" opacity="0.95">
+                <rect x="12" y="12" width="2" height="2"/><rect x="16" y="12" width="2" height="2"/><rect x="20" y="12" width="2" height="2"/><rect x="24" y="12" width="2" height="2"/><rect x="28" y="12" width="2" height="2"/>
+                <rect x="32" y="12" width="2" height="2"/><rect x="36" y="12" width="2" height="2"/><rect x="40" y="12" width="2" height="2"/><rect x="44" y="12" width="2" height="2"/><rect x="48" y="12" width="2" height="2"/>
+                <rect x="52" y="12" width="2" height="2"/><rect x="56" y="12" width="2" height="2"/><rect x="60" y="12" width="2" height="2"/><rect x="64" y="12" width="2" height="2"/><rect x="68" y="12" width="2" height="2"/>
+                <rect x="72" y="12" width="2" height="2"/>
+              </g>
+
+              <g id="lamps">
+                <rect id="lamp-left" class="lamp" x="14" y="10" width="6" height="6" rx="1" fill="#2b2b2b" stroke="#000"/>
+                <rect id="lamp-right" class="lamp" x="76" y="10" width="6" height="6" rx="1" fill="#2b2b2b" stroke="#000"/>
+              </g>
+
+              <g id="center-dial" transform="translate(44,14)">
+                <circle cx="0" cy="0" r="6" fill="#efece6" stroke="#2b1509" stroke-width="0.9"/>
+              </g>
+
+              <rect x="10" y="26" width="76" height="36" fill="#40434a"/>
+
+              <g id="left-group" transform="translate(24,26)">
+                <rect x="0" y="0" width="12" height="8" fill="#cfcfcf" stroke="#2b2b2b"/>
+                <rect x="0" y="6" width="12" height="4" fill="#9fa3a7"/>
+                <g id="pf-left" transform="translate(-4,8)">
+                  <rect x="0" y="0" width="12" height="4" fill="#c89a4d" stroke="#2b1509"/>
+                  <rect x="10" y="2" width="5" height="2" fill="#2b2b2b" rx="1"/>
+                </g>
+                <rect id="drip-left" x="6" y="12" width="2" height="2" fill="#6b3f24" opacity="0"/>
+              </g>
+
+              <g id="right-group" transform="translate(60,26)">
+                <rect x="0" y="0" width="12" height="8" fill="#cfcfcf" stroke="#2b2b2b"/>
+                <rect x="0" y="6" width="12" height="4" fill="#9fa3a7"/>
+                <g id="pf-right" transform="translate(12,8)">
+                  <rect x="-12" y="0" width="12" height="4" fill="#c89a4d" stroke="#2b1509"/>
+                  <rect x="-18" y="2" width="5" height="2" fill="#2b2b2b" rx="1"/>
+                </g>
+                <rect id="drip-right" x="6" y="12" width="2" height="2" fill="#6b3f24" opacity="0"/>
+              </g>
+
+              <rect id="steam-wand" x="52" y="36" width="1" height="6" fill="#2b2b2b" opacity="0.95"/>
+
+              <rect x="14" y="48" width="68" height="6" fill="#222224" stroke="#111" />
+              <g fill="#1b1b1b" opacity="0.7" id="slats">
+                <rect x="16" y="49" width="4" height="2" />
+                <rect x="22" y="49" width="4" height="2" />
+                <rect x="28" y="49" width="4" height="2" />
+                <rect x="34" y="49" width="4" height="2" />
+                <rect x="40" y="49" width="4" height="2" />
+                <rect x="46" y="49" width="4" height="2" />
+                <rect x="52" y="49" width="4" height="2" />
+                <rect x="58" y="49" width="4" height="2" />
+                <rect x="64" y="49" width="4" height="2" />
+              </g>
+
+              <g id="cups">
+                <g id="cup-left" transform="translate(26,42)">
+                  <rect x="0" y="0" width="8" height="8" fill="#f5efe9" stroke="#2b2b2b"/>
+                  <rect x="2" y="2" width="4" height="4" fill="#6b3f24" />
+                </g>
+                <g id="cup-right" transform="translate(60,42)">
+                  <rect x="0" y="0" width="8" height="8" fill="#fffdf6" stroke="#2b2b2b"/>
+                  <rect x="2" y="3" width="4" height="4" fill="#f6f0e8"/>
+                  <rect id="steam1" x="4" y="-2" width="1" height="1" fill="#fff" opacity="0"/>
+                  <rect id="steam2" x="5" y="-3" width="1" height="1" fill="#fff" opacity="0"/>
+                </g>
+              </g>
+
+              <g fill="#0b0b0b">
+                <rect x="30" y="14" width="1" height="1"/>
+                <rect x="34" y="14" width="1" height="1"/>
+                <rect x="56" y="14" width="1" height="1"/>
+                <rect x="60" y="14" width="1" height="1"/>
+              </g>
+
+              <ellipse cx="48" cy="78" rx="22" ry="3" fill="#2b1509" opacity="0.25"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="controls">
+          <input id="username-input" class="search-input" type="text" placeholder="Search X username..." aria-label="X username (search)" />
+          <button id="brew-btn" class="brew-btn" aria-label="Brew">Brew</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="leaderboard" aria-hidden="false" role="region" aria-label="Leaderboard">
+        <div class="small-label">Highest Record so far</div>
+        <div class="top-feature">
+          <div class="top-name" id="top-name">—</div>
+          <div class="record" id="highest-record">—</div>
+        </div>
+        <div class="last-user" id="last-user">last checked: —</div>
+        <div class="top10" id="top10" aria-label="Top 10 gEspresso leaderboard">
+          <h3>Top 10 gEspresso leaderboard</h3>
+          <ol id="top10-list"></ol>
+        </div>
+      </div>
+
+      <div class="header-copy">
+        <div class="tagline">Are you an Espresso Maxi? let's see where you rank!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="popup" role="document" aria-labelledby="popup-title">
+      <div class="popup-header">
+        <div class="popup-title" id="popup-title">gEspresso Result</div>
+        <button class="close-btn" id="popup-close" title="Close" aria-label="Close">&times;</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <div id="popup-score" class="score-big">0</div>
+        <div id="popup-username" class="score-meta">@unknown</div>
+        <div id="popup-tier" class="score-meta">—</div>
+
+        <div id="popup-comment" style="margin-top:6px;color:#d4b889;font-size:13px;max-width:92%"></div>
+
+        <div class="popup-actions">
+          <button id="share-btn" class="share-btn" title="Share to X">Share to X</button>
+          <button id="download-btn" class="download-btn" title="Download score image">Download Image</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dont-overlay" id="dont-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="dont-popup" role="document" aria-labelledby="dont-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div id="dont-title" style="font-weight:900;color:#ffdcb8">Notice</div>
+        <button id="dont-close" class="close-btn" title="Close" aria-label="Close">&times;</button>
+      </div>
+      <div id="dont-content"></div>
+    </div>
+  </div>
+
+  <input id="logo-file-input" type="file" accept="image/*" style="display:none" />
+
+  <script>
+    // Persist keys
+    const STORAGE_KEY = 'gespresso_highest';
+    const STORAGE_LAST_USER = 'gespresso_last_user';
+    const STORAGE_TOP10 = 'gespresso_top10';
+    const STORAGE_LOGO = 'gespresso_header_logo';
+
+    // DOM
+    const input = document.getElementById('username-input');
+    const brewBtn = document.getElementById('brew-btn');
+    const overlay = document.getElementById('overlay');
+    const popupClose = document.getElementById('popup-close');
+    const popupScore = document.getElementById('popup-score');
+    const popupUsername = document.getElementById('popup-username');
+    const popupTier = document.getElementById('popup-tier');
+    const popupComment = document.getElementById('popup-comment');
+    const shareBtn = document.getElementById('share-btn');
+    const downloadBtn = document.getElementById('download-btn');
+
+    const screenEl = document.getElementById('machine-screen-top');
+    const svgRoot = document.getElementById('machine-svg');
+    const pfLeft = document.getElementById('pf-left');
+    const pfRight = document.getElementById('pf-right');
+    const dripLeft = document.getElementById('drip-left');
+    const dripRight = document.getElementById('drip-right');
+    const steam1 = document.getElementById('steam1');
+    const steam2 = document.getElementById('steam2');
+    const lampLeft = document.getElementById('lamp-left');
+    const lampRight = document.getElementById('lamp-right');
+
+    const top10ListEl = document.getElementById('top10-list');
+    const highestEl = document.getElementById('highest-record');
+    const topNameEl = document.getElementById('top-name');
+    const lastUserEl = document.getElementById('last-user');
+
+    // DON'T CLICK elements
+    const dontBtn = document.getElementById('dont-click-btn');
+    const dontOverlay = document.getElementById('dont-overlay');
+    const dontContent = document.getElementById('dont-content');
+    const dontClose = document.getElementById('dont-close');
+    let dontClickToggle = 0;
+
+    dontBtn.addEventListener('click', () => {
+      if (dontClickToggle === 0) {
+        dontContent.innerText = "Now I have your attention let's talk about Espresso. Espresso is building the infrastructure to unify Ethereum L2s/L3s with enhanced interop, from trust-minimized fast messaging all the way to synchronous composability. With Espresso, rollups can use a shared data availability layer that’s cheaper and faster, while still keeping the data verifiable and widely accessible. Now get back to brewing!";
+        dontOverlay.classList.add('active');
+        dontOverlay.setAttribute('aria-hidden','false');
+        dontClickToggle = 1;
+      } else {
+        dontContent.innerText = "You clicked again. Nothing's changed, go back to the brewer!";
+        dontOverlay.classList.add('active');
+        dontOverlay.setAttribute('aria-hidden','false');
+        dontClickToggle = 0;
+      }
+    });
+    dontClose.addEventListener('click', ()=> { dontOverlay.classList.remove('active'); dontOverlay.setAttribute('aria-hidden','true'); });
+    dontOverlay.addEventListener('click', (e)=> { if (e.target === dontOverlay) { dontOverlay.classList.remove('active'); dontOverlay.setAttribute('aria-hidden','true'); } });
+
+    // Special comments (subset)
+    const SPECIAL_COMMENTS = {
+      "Kelechi_xyz":"I see you creator!",
+      "arhumkhan01":"I see you Contributor!",
+      "Chizaramch":"gEspresso mint.gg Legend!",
+      "Papalalas":"Devoted Papalala, love you!"
+    };
+    const SPECIAL_COMMENTS_LOWER = {};
+    Object.keys(SPECIAL_COMMENTS).forEach(k => { SPECIAL_COMMENTS_LOWER[k.toLowerCase()] = SPECIAL_COMMENTS[k]; });
+
+    // hashing/scoring
+    function hashStr(str){
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++){
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+    function scoreFromHash(hVal, preferLow = false){
+      const UINT_MAX = 0xFFFFFFFF >>> 0;
+      const p = (hVal / UINT_MAX);
+      const baseExponent = 1.9;
+      const biased = Math.pow(p, baseExponent);
+      const normal = Math.max(0, Math.min(500, Math.floor(biased * 500)));
+      if (!preferLow) return normal;
+      const r = (hVal >>> 8) & 0xFF;
+      if (r < 184){ const lowBiased = Math.pow(p, 2.4); return Math.max(0, Math.min(100, Math.floor(lowBiased * 100))); }
+      else if (r < 244){ const midBiased = Math.pow(p, 1.6); return Math.max(101, Math.min(199, 101 + Math.floor(midBiased * 99))); }
+      else { const highPortion = Math.floor((normal / 500) * 301); return Math.max(200, Math.min(500, 200 + highPortion)); }
+    }
+    function tierForScore(score){
+      if (score <= 20) return 'NOVICE';
+      if (score <= 100) return 'BREWER';
+      if (score <= 200) return 'ENTHUSIAST';
+      if (score <= 300) return 'MOKA';
+      if (score <= 400) return 'BOSS';
+      return 'MAXI';
+    }
+    function commentForScoreAndUser(username, score){
+      const lower = String(username || '').toLowerCase();
+      if (SPECIAL_COMMENTS_LOWER.hasOwnProperty(lower)) return SPECIAL_COMMENTS_LOWER[lower];
+      if (score <= 20) return "Hey, you need more caffeine 😒";
+      if (score <= 100) return "You're Brewing hot! 🌋";
+      if (score <= 200) return "ETH loves Espresso, so do you fren 😉";
+      if (score <= 300) return "Wow, straight out of a Moka pot! 🤯";
+      if (score <= 400) return "gEspresso Final Bossu 🔥";
+      return "god level Maxi 🐦‍🔥";
+    }
+
+    // top10 helpers
+    function readTop10(){ try { const r = JSON.parse(localStorage.getItem(STORAGE_TOP10) || '[]'); return Array.isArray(r)? r : []; } catch(e){ return []; } }
+    function writeTop10(arr){ try { localStorage.setItem(STORAGE_TOP10, JSON.stringify(arr)); } catch(e){} }
+    function updateTop10UI(){
+      const arr = readTop10();
+      top10ListEl.innerHTML = '';
+      if (!arr || arr.length === 0){ top10ListEl.innerHTML = '<li style="color:#a98a6b">No entries yet. Brew your score to appear.</li>'; topNameEl.textContent = '—'; highestEl.textContent = '—'; return; }
+      arr.forEach(item=>{
+        const li = document.createElement('li');
+        const nameSpan = document.createElement('span'); nameSpan.className='name'; nameSpan.textContent = item.name;
+        const scoreSpan = document.createElement('span'); scoreSpan.className='score'; scoreSpan.textContent = String(item.score);
+        li.appendChild(nameSpan); li.appendChild(scoreSpan);
+        top10ListEl.appendChild(li);
+      });
+      const top = arr[0];
+      topNameEl.textContent = top.name;
+      highestEl.textContent = String(top.score);
+    }
+    function updateTop10With(username, score){
+      if (!username) return;
+      const arr = readTop10();
+      const filtered = arr.filter(e => e.name.toLowerCase() !== username.toLowerCase());
+      filtered.push({ name: username, score: score });
+      filtered.sort((a,b)=> b.score - a.score || a.name.localeCompare(b.name));
+      const top = filtered.slice(0,10);
+      writeTop10(top);
+      updateTop10UI();
+    }
+
+    // Brewing sound: louder
+    let audioCtx = null;
+    let oscA = null, oscB = null, lfo = null, masterGain = null;
+    function startBrewingSound(){
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        oscA = audioCtx.createOscillator(); oscB = audioCtx.createOscillator();
+        masterGain = audioCtx.createGain();
+        lfo = audioCtx.createOscillator(); const lfoGain = audioCtx.createGain();
+
+        oscA.type = 'sine'; oscB.type = 'sine';
+        oscA.frequency.value = 110;
+        oscB.frequency.value = 140;
+        oscB.detune.value = 8;
+
+        lfo.frequency.value = 0.6;
+        lfoGain.gain.value = 6;
+        lfo.connect(lfoGain);
+        lfoGain.connect(oscA.frequency);
+        lfoGain.connect(oscB.frequency);
+
+        masterGain.gain.value = 0.0;
+        const vol = Math.max(0.02, Math.min(0.9, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--brewing-volume')) || 0.18));
+        masterGain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.06);
+
+        oscA.connect(masterGain); oscB.connect(masterGain); masterGain.connect(audioCtx.destination);
+
+        oscA.start(); oscB.start(); lfo.start();
+      } catch(e){
+        // ignore
+      }
+    }
+    function stopBrewingSound(){
+      try {
+        if (!audioCtx) return;
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(masterGain.gain.value, audioCtx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.12);
+        setTimeout(()=> {
+          try { oscA.stop(); oscB.stop(); lfo.stop(); } catch(e){}
+          try { audioCtx.close(); } catch(e){}
+          audioCtx = null; oscA = null; oscB = null; lfo = null; masterGain = null;
+        }, 200);
+      } catch(e){}
+    }
+
+    // iPhone-style ping (bell)
+    function playIphonePing(){
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(880, now);
+        o.frequency.exponentialRampToValueAtTime(1760, now + 0.09);
+        g.gain.setValueAtTime(0, now);
+        g.gain.linearRampToValueAtTime(0.25, now + 0.002); // louder ping
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.20);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.21);
+        o.onended = ()=> { try{ ctx.close(); }catch(e){}; };
+      } catch(e){}
+    }
+
+    // Visual helpers
+    function startBrewingVisuals(){
+      svgRoot.classList.add('brewing');
+      pfLeft.classList.add('pf-rotating'); pfRight.classList.add('pf-rotating');
+      dripLeft.style.opacity = 1; dripRight.style.opacity = 1;
+      dripLeft.classList.add('drip'); dripRight.classList.add('drip');
+      steam1.style.opacity = 1; steam2.style.opacity = 1;
+      steam1.classList.add('steam-puff'); steam2.classList.add('steam-puff');
+      lampLeft.classList.add('on'); lampRight.classList.add('on');
+      svgRoot.classList.add('cabinet-brew');
+      startBrewingSound();
+    }
+    function stopBrewingVisuals(){
+      svgRoot.classList.remove('brewing');
+      pfLeft.classList.remove('pf-rotating'); pfRight.classList.remove('pf-rotating');
+      dripLeft.style.opacity = 0; dripRight.style.opacity = 0;
+      dripLeft.classList.remove('drip'); dripRight.classList.remove('drip');
+      steam1.style.opacity = 0; steam2.style.opacity = 0;
+      steam1.classList.remove('steam-puff'); steam2.classList.remove('steam-puff');
+      lampLeft.classList.remove('on'); lampRight.classList.remove('on');
+      svgRoot.classList.remove('cabinet-brew');
+      stopBrewingSound();
+    }
+
+    // animate count
+    function animateCount(el, to, duration = 900){
+      return new Promise(resolve=>{
+        const start = performance.now(); const from = 0; const diff = to - from;
+        function step(now){
+          const elapsed = now - start;
+          const tRaw = Math.min(elapsed / duration, 1);
+          const t = 1 - Math.pow(1 - tRaw, 3);
+          const val = Math.round(from + diff * t);
+          el.textContent = String(val);
+          if (elapsed < duration) requestAnimationFrame(step);
+          else { el.textContent = String(to); resolve(); }
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    // main brew flow
+    async function brewFlow(username){
+      if (!username) return;
+      input.blur();
+
+      screenEl.className = 'machine-screen-top screen-warming';
+      screenEl.textContent = 'WARMING';
+      startBrewingVisuals();
+      await new Promise(r => setTimeout(r, 600 + Math.random()*300));
+
+      screenEl.className = 'machine-screen-top screen-brewing';
+      let dots = 0;
+      const dotTimer = setInterval(()=>{ dots=(dots+1)%4; screenEl.textContent = 'BREWING' + '.'.repeat(dots); }, 600);
+
+      const brewTime = 900 + Math.min(1600, String(username).length*140 + (hashStr(username||'') % 500));
+      await new Promise(r => setTimeout(r, brewTime));
+      clearInterval(dotTimer);
+
+      const lower = String(username||'').toLowerCase();
+      const h = hashStr(lower);
+      const isSpecial = SPECIAL_COMMENTS_LOWER.hasOwnProperty(lower);
+      let score = scoreFromHash(h, !isSpecial);
+      if (isSpecial){
+        const boost = 340 + (h % 161);
+        score = Math.max(score, boost);
+      }
+
+      screenEl.className = 'machine-screen-top screen-ready';
+      screenEl.textContent = 'READY';
+      await new Promise(r => setTimeout(r, 320));
+      stopBrewingVisuals();
+
+      popupScore.textContent = '0';
+      popupUsername.textContent = '@' + username;
+      const tier = tierForScore(score);
+      popupTier.textContent = tier;
+      popupComment.textContent = commentForScoreAndUser(username, score);
+
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden','false');
+
+      await animateCount(popupScore, score, 900 + Math.min(1200, Math.round(score * 1.8)));
+
+      // iphone-like ping
+      playIphonePing();
+
+      try {
+        const prevHighest = parseInt(localStorage.getItem(STORAGE_KEY),10) || 0;
+        if (score > prevHighest){ localStorage.setItem(STORAGE_KEY, String(score)); }
+        localStorage.setItem(STORAGE_LAST_USER, username);
+      } catch(e){}
+
+      updateTop10With(username, score);
+      lastUserEl.textContent = 'last checked: ' + username;
+
+      shareBtn.onclick = ()=> {
+        const tweet = `I have mentioned ${score} number of gEspressos on X. You can check yours too ${window.location.href}`;
+        const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}`;
+        window.open(url, '_blank', 'noopener');
+      };
+      downloadBtn.onclick = ()=> createAndDownloadScoreImage(username, score, tier);
+    }
+
+    // image generation
+    function createAndDownloadScoreImage(username, score, tier){
+      const width = 1200, height = 600;
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      const g = ctx.createLinearGradient(0,0,0,height); g.addColorStop(0, '#3b2314'); g.addColorStop(1, '#23110a'); ctx.fillStyle = g; ctx.fillRect(0,0,width,height);
+
+      ctx.fillStyle = '#f6ead4'; ctx.font = '700 28px "Press Start 2P", monospace'; ctx.fillText('Espresso machine', 48, 64);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.font = '900 220px "Press Start 2P", monospace';
+      const scoreText = String(score);
+      const scoreW = ctx.measureText(scoreText).width;
+      ctx.fillText(scoreText, (width-scoreW)/2 + 8, 300 + 8);
+      ctx.fillStyle = '#d4a762'; ctx.fillText(scoreText, (width-scoreW)/2, 300);
+      ctx.restore();
+
+      ctx.fillStyle = '#ffdcb8'; ctx.font = '700 22px "Press Start 2P", monospace';
+      ctx.fillText('@' + username, 48, 380);
+      ctx.fillStyle = '#c59a6f'; ctx.font = '800 34px "Press Start 2P", monospace';
+      const tw = ctx.measureText(tier).width;
+      ctx.fillText(tier, width - tw - 60, 380);
+
+      ctx.fillStyle = '#cdb58f'; ctx.font = '700 14px "Press Start 2P", monospace';
+      ctx.fillText('Brewed with Espresso machine', 48, height - 40);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const a = document.createElement('a'); a.href = dataUrl;
+      const cleanName = (username||'user').replace(/[^a-z0-9_\-]/ig,'_');
+      a.download = `${cleanName}_Espresso_${score}.jpg`;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    // UI
+    brewBtn.addEventListener('click', ()=> {
+      const username = input.value.trim();
+      if(!username){ input.focus(); return; }
+      brewBtn.disabled = true;
+      brewFlow(username).finally(()=> setTimeout(()=> brewBtn.disabled = false, 600));
+    });
+    input.addEventListener('keydown', e=>{ if (e.key === 'Enter'){ e.preventDefault(); brewBtn.click(); } });
+
+    popupClose.addEventListener('click', ()=> {
+      overlay.classList.remove('active');
+      overlay.setAttribute('aria-hidden','true');
+    });
+    overlay.addEventListener('click', (e)=> { if (e.target === overlay) { overlay.classList.remove('active'); overlay.setAttribute('aria-hidden','true'); } });
+
+    // DON'T CLICK close
+    dontClose.addEventListener('click', ()=> { dontOverlay.classList.remove('active'); dontOverlay.setAttribute('aria-hidden','true'); });
+
+    // Logo upload
+    const headerLogo = document.getElementById('header-logo');
+    const logoFileInput = document.getElementById('logo-file-input');
+    headerLogo.addEventListener('click', ()=> logoFileInput.click());
+    logoFileInput.addEventListener('change', e=> {
+      const f = e.target.files && e.target.files[0];
+      if(!f) return;
+      const reader = new FileReader();
+      reader.onload = ()=> { headerLogo.src = reader.result; headerLogo.classList.remove('empty'); try { localStorage.setItem(STORAGE_LOGO, reader.result); } catch(e){} };
+      reader.readAsDataURL(f);
+    });
+
+    // bootstrap
+    document.addEventListener('DOMContentLoaded', ()=> {
+      updateTop10UI();
+      try {
+        const last = localStorage.getItem(STORAGE_LAST_USER);
+        if (last) lastUserEl.textContent = 'last checked: ' + last;
+        const storedLogo = localStorage.getItem(STORAGE_LOGO);
+        if (storedLogo) { headerLogo.src = storedLogo; headerLogo.classList.remove('empty'); }
+      } catch(e){}
+    });
+  </script>
+</body>
+</html>
